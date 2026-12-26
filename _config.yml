@@ -1,0 +1,6 @@
+# The website and the guide. GitHub Pages builds them with Jekyll.
+title: agent-comms
+defaults:
+  - scope: { path: "guide" }
+    values: { layout: default }
+exclude: [README.md]

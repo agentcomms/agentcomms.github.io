@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }} - agent-comms</title>
+<link rel="icon" href="../icon.svg">
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#fbfaf7, #14161b); --raised: light-dark(#fff, #1f232b); --line: light-dark(#dcd8ce, #323741); --text: light-dark(#23252b, #e9e7e1); --muted: light-dark(#5d6069, #a4a9b4); --blue: light-dark(#3560cf, #8fb0ff); --amber: light-dark(#a86405, #f0b04e); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+a { color: var(--blue); }
+.top { display: flex; align-items: center; gap: 24px; width: min(1180px, 100% - 40px); margin: 0 auto; padding: 20px 0; }
+.top a { color: inherit; text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.top .home { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 18px; font-weight: 700; }
+.guide { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; width: min(1180px, 100% - 40px); margin: 20px auto 80px; }
+.guide nav { display: flex; flex-direction: column; gap: 2px; align-self: start; position: sticky; top: 20px; }
+.guide nav a { padding: 6px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; }
+.guide nav a:hover { color: var(--text); }
+.guide nav a[aria-current] { background: var(--raised); color: var(--text); font-weight: 600; }
+main { min-width: 0; }
+h1 { margin: 0 0 20px; font-size: clamp(30px, 4vw, 42px); line-height: 1.15; letter-spacing: -0.02em; }
+h2 { margin: 48px 0 10px; font-size: 25px; line-height: 1.25; }
+h3 { margin: 32px 0 6px; font-size: 19px; }
+p, li { max-width: 70ch; }
+p { margin: 0 0 16px; }
+li { margin-bottom: 6px; }
+main img { display: block; max-width: 100%; height: auto; margin: 24px 0; border: 1px solid var(--line); border-radius: 12px; }
+code { padding: 2px 6px; border-radius: 6px; background: var(--raised); border: 1px solid var(--line); font: 0.88em/1.5 Consolas, ui-monospace, monospace; }
+pre { overflow-x: auto; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
+pre code { padding: 0; border: 0; }
+table { width: 100%; margin: 0 0 20px; border-collapse: collapse; }
+td, th { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+@media (max-width: 800px) { .guide { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 0; } .guide nav { position: static; flex-direction: row; flex-wrap: wrap; } .guide nav a { padding: 4px 10px; } }
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="../"><img src="../icon.svg" width="34" height="34" alt="">agent-comms</a><a href="https://github.com/agentcomms/agent-comms">GitHub</a></header>
+<div class="guide">
+<nav aria-label="Guide">
+{% include pages.html %}</nav>
+<main>
+<h1>{{ page.title }}</h1>
+{{ content }}
+</main>
+</div>
+</body>
+</html>
