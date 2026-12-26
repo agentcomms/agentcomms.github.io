@@ -2,6 +2,16 @@
 title: Install
 ---
 
+**Let your agent do it.** Copy this to your own coding agent, such as Claude Code or Codex:
+
+```text
+Install agent-comms on this PC for me. Follow https://agentcomms.github.io/llms.txt
+```
+
+Are you that agent? Follow [https://agentcomms.github.io/llms.txt](../llms.txt) instead of this page.
+
+To do it by hand, go on here.
+
 ## What you need
 
 | | |

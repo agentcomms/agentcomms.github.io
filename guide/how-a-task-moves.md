@@ -2,7 +2,7 @@
 title: How a task moves
 ---
 
-1. **Goal.** You write it. The coordinator asks what is open, then plans.
+1. **Goal.** You write it. The coordinator asks what is open, and again if your answers leave something open. Then it plans.
 2. **To do.** A task says what to do and how to see that it is done. A task can wait for another one. Whoever is free gets the next one.
 3. **In progress.** The developer works in its own clone, on its own branch, and saves where it is. If it has to be replaced, the next one starts from there.
 4. **In review.** The developer pushes the branch and hands it in, and says what looked odd or was not tried. A reviewer, never the author, uses it first and reads the code after that.

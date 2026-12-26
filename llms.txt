@@ -1,0 +1,235 @@
+# agent-comms: instructions for an agent that installs it
+
+> A person asked you to install agent-comms on their PC. It is a board that runs a team of coding agents, each in a virtual machine (VM) on that PC. Follow these steps in order. They work on Windows and on Linux.
+
+Repository: https://github.com/agentcomms/agent-comms
+This text: https://agentcomms.github.io/llms.txt
+The guide for people: https://agentcomms.github.io/guide/
+
+## Never do this
+
+- Never ask for keys or tokens in the chat. The person pastes them into the page of the board.
+- Never read, print or copy the folder `data/`, or the link to the page: it holds the leader's key. So do not run `node src/cli.ts open` yourself. The page opens by itself, or the person runs that command in their own terminal. Do not open the page in a browser that you control.
+- Never answer Windows' administrator prompt or type a password for the person.
+- Never restart the PC without a yes. Change no other settings of the PC, and turn off no protection.
+- Do not install it inside WSL. No VM starts there. On a Windows PC, use the Windows steps.
+- Only look around, without VMs or keys? Do steps 1 to 3, then go to "Demo".
+
+## 1. Look at the PC
+
+macOS and ARM processors do not work. Say so and stop.
+
+Windows, in PowerShell:
+
+```powershell
+(Get-CimInstance Win32_OperatingSystem).Caption
+Get-PSDrive -PSProvider FileSystem | Select-Object Name, @{ n = 'FreeGB'; e = { [math]::Round($_.Free / 1GB) } }
+node --version
+git --version
+```
+
+It needs Windows 10 or 11 Pro, Enterprise or Education. Windows Home cannot do it: say so and stop.
+
+Linux (it is tried on Ubuntu 24.04 only):
+
+```sh
+uname -srm
+df -h "$HOME" /var/lib
+node --version
+git --version
+```
+
+If `uname` says `microsoft`, this is WSL: stop, and use the Windows steps on the PC itself.
+
+Both need Node 24 or newer, Git, 80 GB of free disk, and 32 GB of memory for a team of four. With less memory fewer agents fit.
+
+## 2. Ask the person, all in one message
+
+Give a suggestion for each, from what you saw:
+
+1. In which folder may the program live? It must stay there. For example `D:\agent-comms` or `~/agent-comms`.
+2. Windows only: in which folder may the VMs live? A new folder on a disk inside this PC, with 80 GB free and no spaces in its path, for example `D:\AgentVMs`. On Linux they are always in `/var/lib/libvirt/images/agent-comms`.
+3. May you install what is missing? Name it: Node, Git, and on Linux the packages of step 4.
+4. Windows only: may an administrator prompt appear now? Windows shows one for each program to install, one to turn on Hyper-V if it is off, and one for the helper that makes the VMs. The person must be there to approve them.
+
+Wait for the answers. Below, replace `D:\agent-comms`, `D:\AgentVMs` and `~/agent-comms` with them.
+
+## 3. Install what is missing, and get the program
+
+Windows. Leave out what is there already. If the person manages Node with another tool, such as nvm, use that tool:
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
+winget install --id Git.Git -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
+```
+
+A new program is not in the PATH of a shell that was open before. Put this line in front of your next commands until `node --version` works without it:
+
+```powershell
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+```
+
+```powershell
+git clone https://github.com/agentcomms/agent-comms.git 'D:\agent-comms'
+```
+
+Linux. The packages of Ubuntu 24.04 hold a Node that is too old. This puts the right one into the home folder, without root. Leave it out if Node is there:
+
+```sh
+mkdir -p ~/.local/node && cd ~/.local/node
+site=https://nodejs.org/dist/latest-v24.x
+file=$(curl -fsSL $site/SHASUMS256.txt | grep -o 'node-v[0-9.]*-linux-x64.tar.xz')
+curl -fsSLO $site/$file
+curl -fsSL $site/SHASUMS256.txt | grep " $file\$" | sha256sum -c && tar -xJf $file --strip-components=1 && rm $file
+export PATH="$HOME/.local/node/bin:$PATH"
+```
+
+The last line is needed in each new shell. Ask before you add it to `~/.profile`.
+
+```sh
+git clone https://github.com/agentcomms/agent-comms.git ~/agent-comms
+```
+
+There is nothing to build, and `npm install` is not needed.
+
+## 4. Prepare the PC for VMs, once
+
+First only check. This changes nothing, and says line by line what is there and what is missing.
+
+Windows:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File 'D:\agent-comms\vm\set-up.ps1' -Check -Root 'D:\AgentVMs'; $LASTEXITCODE
+```
+
+Linux:
+
+```sh
+sh ~/agent-comms/"Set up VMs.sh" --check; echo $?
+```
+
+- 0: ready. Go to step 5.
+- 1: something is missing. Its line says how to get it. Virtualization in the BIOS is something only the person can turn on.
+- 2: nothing is in the way. Go on here.
+- 3 (Windows): Hyper-V waits for a restart. See below.
+
+On Linux the person runs the commands with `sudo` that the check names, in their own terminal. After joining the group `libvirt` they must log out and in, which can end your session too. Members of that group control all VMs of the PC: tell them.
+
+Then prepare it. It asks nothing in the terminal. It downloads about 600 MB, so give it 30 minutes, or run it in the background. On Windows, tell the person first that the administrator prompt is coming. It can hide behind other windows, and it goes away after some minutes without an answer.
+
+Windows:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File 'D:\agent-comms\vm\set-up.ps1' -Root 'D:\AgentVMs'; $LASTEXITCODE
+```
+
+Linux:
+
+```sh
+sh ~/agent-comms/"Set up VMs.sh"; echo $?
+```
+
+- 0: ready.
+- 1: it failed, and the last line says why. If the person did not approve in time, run the same command again. It goes on where it was.
+- 3 (Windows): Hyper-V was off and is on now. The PC must restart.
+
+For a restart, ask the person to save their work and restart when they like. It ends this conversation. So give them this sentence, with their folders in it, to send to you afterwards:
+
+> Go on installing agent-comms, from step 4 of https://agentcomms.github.io/llms.txt. The program is in D:\agent-comms and the VMs go to D:\AgentVMs.
+
+Then begin at step 4 again.
+
+## 5. Start the board
+
+Windows. The board runs in the system tray, and its page opens in the person's browser:
+
+```powershell
+Start-Process -FilePath 'D:\agent-comms\Start board.cmd' -ArgumentList '--no-pause' -WorkingDirectory 'D:\agent-comms' -WindowStyle Hidden
+```
+
+Linux. There is no tray app, so it runs in the background, with its log beside the program folder:
+
+```sh
+cd ~/agent-comms && nohup node src/main.ts > ../agent-comms.log 2>&1 < /dev/null &
+```
+
+Check that it runs. Try for up to 30 seconds. It must say 200:
+
+```powershell
+curl.exe -s -o NUL -w '%{http_code}' http://127.0.0.1:47600/
+```
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:47600/
+```
+
+If it does not on Windows, ask the person to double-click `Start board.cmd`: it shows what went wrong. Do the same if the board ends when your own session ends. To start it with Windows, the person can choose that in the menu of the tray icon.
+
+On Linux, ask the person to run this in their own terminal, and to open the link that it prints. They must not send you the link:
+
+```sh
+cd ~/agent-comms && node src/cli.ts open
+```
+
+## 6. Tell the person what they do now
+
+On the page, under Chat:
+
+1. Say in a sentence or two what the team works on.
+2. Add the keys: a Mistral key and a GitHub token for one repository. How to make them: https://agentcomms.github.io/guide/keys.html
+3. Add the coordinator. Its VM takes a few minutes.
+
+Then under Kanban, **New goal**: write what they want. The repository of the goal needs at least one commit. More: https://agentcomms.github.io/guide/your-first-goal.html
+
+Say this too: the agents run code without asking, inside their VMs. They can reach the internet and read the keys that they are given.
+
+Then you are done. The team does the work, not you.
+
+## Demo
+
+A board with an invented team. It needs only Node and the program folder, and keeps nothing. It runs until you stop it, so start it in the background, in the program folder:
+
+```sh
+npm run demo
+```
+
+The person opens http://127.0.0.1:47780/#demo. This link holds no key. To use another port, set `AGENT_COMMS_PORT`. Stop it when they have seen enough, and check that the port no longer answers: `npm` and tools such as nvm start the real process as a child, which can live on.
+
+## Update
+
+1. The agents must stop first, so ask the person. On Windows they choose Quit in the menu of the tray icon, which waits until the agents have saved. On Linux run `node src/cli.ts stop` in the program folder, which waits too.
+2. In the program folder: `git pull --ff-only`.
+3. Start the board as in step 5. If the VM helper is newer too, the page shows a button for it under VMs.
+
+## Remove
+
+This deletes the VMs and the work in them that was not pushed. The program folder holds the board's history and the encrypted keys. Ask the person before each step.
+
+1. The person deletes each VM on the page, under VMs. Then stop the board, as under "Update", and on Windows turn off "Start with Windows" in the tray menu before that.
+2. Remove what the setup made. Hyper-V and the packages stay, because other programs may use them.
+3. Delete the program folder. The person can also delete the tokens at GitHub and Mistral.
+
+Step 2 on Windows. An administrator prompt appears. It stops with 1 if there are still VMs:
+
+```powershell
+$work = {
+  $ErrorActionPreference = 'Stop'
+  if (Get-VM | Where-Object Notes -eq 'Made by agent-comms') { exit 1 }
+  $config = Get-Content "$env:ProgramFiles\agent-comms\config.json" -Raw | ConvertFrom-Json
+  Unregister-ScheduledTask -TaskName 'agent-comms VMs' -Confirm:$false
+  Get-VMSwitch | Where-Object Name -eq 'agent-comms' | Remove-VMSwitch -Force
+  Remove-Item $config.root, $config.exchange, "$env:ProgramFiles\agent-comms" -Recurse -Force
+}
+$code = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("$work"))
+(Start-Process powershell.exe -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-EncodedCommand', $code).ExitCode
+```
+
+Step 2 on Linux, when `virsh -c qemu:///system list --all --title` shows no VM with "Made by agent-comms":
+
+```sh
+export LIBVIRT_DEFAULT_URI=qemu:///system
+virsh vol-delete noble-base.qcow2 --pool agent-comms
+virsh pool-destroy agent-comms && virsh pool-delete agent-comms && virsh pool-undefine agent-comms
+virsh net-destroy agent-comms && virsh net-undefine agent-comms
+virsh nwfilter-undefine agent-comms
+```

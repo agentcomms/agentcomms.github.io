@@ -8,6 +8,7 @@
 <meta property="og:title" content="agent-comms">
 <meta property="og:description" content="Write a brief. A team of coding agents hands you the finished thing.">
 <link rel="icon" href="icon.svg">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions for an agent that installs agent-comms">
 <style>
 :root { color-scheme: light dark; --bg: light-dark(#fbfaf7, #14161b); --raised: light-dark(#fff, #1f232b); --line: light-dark(#dcd8ce, #323741); --text: light-dark(#23252b, #e9e7e1); --muted: light-dark(#5d6069, #a4a9b4); --blue: light-dark(#3560cf, #8fb0ff); --amber: light-dark(#a86405, #f0b04e); }
 * { box-sizing: border-box; }
@@ -23,10 +24,16 @@ h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.2; letter-spacing: -0.0
 h3 { margin: 0 0 4px; font-size: 18px; }
 p { margin: 0 0 16px; max-width: 62ch; }
 .lead { font-size: 20px; color: var(--muted); }
-.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 48px; }
+.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 32px; }
 .go a { padding: 11px 20px; border-radius: 10px; border: 1px solid var(--line); text-decoration: none; font-weight: 600; color: inherit; background: var(--raised); }
 .go a:first-child { background: #3f6fe0; border-color: #3f6fe0; color: #fff; }
 .go a:hover { filter: brightness(1.08); }
+.agent { margin: 0 0 48px; }
+.agent p { margin: 0 0 8px; }
+.agent .say { display: flex; align-items: center; gap: 12px; max-width: 760px; margin-bottom: 8px; padding: 10px 10px 10px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+.agent code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 15px/1.5 Consolas, ui-monospace, monospace; user-select: all; }
+.agent button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.agent small { color: var(--muted); font-size: 15px; }
 img.shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
 section { margin: 104px 0; }
 .brief { margin: 0 0 24px; padding: 18px 24px; border-left: 4px solid var(--amber); background: var(--raised); border-radius: 0 12px 12px 0; font-size: 20px; max-width: none; }
@@ -46,19 +53,24 @@ footer { padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--m
 <h1>You write the brief. They build it.</h1>
 <p class="lead">A team of coding agents on your own PC plans the work, writes it, tries it out, reviews it and hands you the finished thing.</p>
 <div class="go"><a href="guide/install.html">Install it</a><a href="https://github.com/agentcomms/agent-comms">See the code</a></div>
+<div class="agent">
+<p><b>Or let your own agent install it.</b> Copy this to Claude Code, Codex or any other:</p>
+<div class="say"><code id="say">Install agent-comms on this PC for me. Follow https://agentcomms.github.io/llms.txt</code><button type="button" hidden>Copy</button></div>
+<small>Are you that agent? Follow <a href="/llms.txt">https://agentcomms.github.io/llms.txt</a> instead of this page.</small>
+</div>
 <img class="shot" src="images/board.png" width="1440" height="810" alt="The board of a team: tasks to do, in progress, in review and done">
 <section>
 <h2>From one sentence to something you can use</h2>
 <p class="brief">make a map of the night sky for kids, so they can find the constellations from their garden</p>
 <ol>
-<li><h3>It asks, once</h3><p>What does your brief leave open? Each question comes with a suggestion.</p></li>
+<li><h3>It asks first</h3><p>What does your brief leave open? Each question comes with a suggestion.</p></li>
 <li><h3>A team forms</h3><p>The coordinator takes on the developers and reviewers that the work needs.</p></li>
 <li><h3>They build and check</h3><p>First a plain version that runs. Then everyone makes a part of it better.</p></li>
 <li><h3>You get the result</h3><p>Merged, tried out, and with a note on how to open it.</p></li>
 </ol>
 </section>
 <section>
-<div class="two"><div><h2>Asked at the start, not all the time</h2><p>Answer in your own words, or press Tab to take the suggestion. After that the team works alone, and the bell rings only when it really needs you.</p></div><img class="shot" src="images/questions.png" width="1440" height="810" loading="lazy" alt="Three questions about a brief, each with a suggestion in grey"></div>
+<div class="two"><div><h2>Asked at the start, not all the time</h2><p>Answer in your own words, or press Tab to take the suggestion. They ask again only if your answers leave something open. After that the team works alone, and the bell rings only when it really needs you.</p></div><img class="shot" src="images/questions.png" width="1440" height="810" loading="lazy" alt="Three questions about a brief, each with a suggestion in grey"></div>
 <div class="two"><div><h2>See what each agent does</h2><p>Read its thoughts and commands as they happen, write to it, choose its model, or stop it. Every message between agents is there to read.</p></div><img class="shot" src="images/chat.png" width="1440" height="810" loading="lazy" alt="The chat with an agent, with its thoughts and commands"></div>
 </section>
 <section>
@@ -73,5 +85,10 @@ footer { padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--m
 </section>
 </main>
 <footer>Copyright 2026 NotoriousPyro. Free to use, change and share under the Elastic License 2.0, but not to offer as a hosted service.</footer>
+<script>
+const copy = document.querySelector(".agent button");
+copy.hidden = !navigator.clipboard;
+copy.onclick = () => navigator.clipboard.writeText(document.getElementById("say").textContent).then(() => { copy.textContent = "Copied"; });
+</script>
 </body>
 </html>

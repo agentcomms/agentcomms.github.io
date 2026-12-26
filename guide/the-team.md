@@ -18,6 +18,6 @@ The coordinator takes on as many members as the goal needs, and can change their
 
 **Memory.** Every agent keeps notes on the board. They outlive a restart, a new VM, and a new agent in the same place.
 
-**Waking.** An agent that has nothing to do sleeps and costs nothing. The board wakes it when there is something to do for it.
+**Waking.** An agent that has nothing to do sleeps and costs nothing. The board wakes it when there is something to do.
 
 **Off duty** means that an agent is not woken and gets no work.
