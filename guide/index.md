@@ -8,7 +8,7 @@ agent-comms runs a team of coding agents on your own PC. You write a brief. They
 
 **Start here**
 
-1. [Install](install.md)
+1. [Install](install.md), or let your own agent do it: [https://agentcomms.github.io/llms.txt](../llms.txt)
 2. [Your first goal](your-first-goal.md)
 
 **Understand it**
